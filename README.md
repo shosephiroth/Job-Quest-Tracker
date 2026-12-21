@@ -2,7 +2,7 @@
 
 An 8-bit retro-styled, single-file web application for tracking job applications. Just paste a job posting URL, press **Enter**, and it automatically logs the entry with the exact local date and time—saving you from manually entering timestamps in a spreadsheet.
 
-> **Live Demo:** `[Add your live website link here]`
+> **Live Demo:** `[[shosephiroth.github.io/Job-Quest-Tracker/](https://shosephiroth.github.io/Job-Quest-Tracker/)]`
 
 ---
 
