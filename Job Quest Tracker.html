@@ -1,0 +1,2072 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job Quest Tracker // 8-Bit Application Log</title>
+  <!-- Google Fonts with graceful offline fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Press+Start+2P&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & RETRO THEMES
+       ========================================================================= */
+    :root {
+      --font-pixel: 'Press Start 2P', 'Courier New', monospace;
+      --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --radius-none: 0px;
+      --shadow-px: 4px 4px 0px;
+      --shadow-px-sm: 2px 2px 0px;
+      --transition: 0.12s ease;
+    }
+
+    /* Dark Mode (Default Retro Arcade) */
+    [data-theme="dark"] {
+      --bg-body: #0f111a;
+      --bg-grid: rgba(94, 234, 212, 0.04);
+      --bg-card: #171a29;
+      --bg-card-alt: #1f2438;
+      --bg-input: #0b0d14;
+      --bg-table-row-hover: #21263d;
+
+      --border-color: #3b4261;
+      --border-strong: #64748b;
+      --shadow-color: #05060a;
+
+      --text-main: #eef2ff;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+
+      --accent-primary: #22d3ee;   /* Cyan */
+      --accent-primary-hover: #67e8f9;
+      --accent-primary-text: #06141a;
+
+      --accent-green: #4ade80;     /* XP Green / Applied */
+      --accent-amber: #fbbf24;     /* Gold / Interviewing */
+      --accent-purple: #c084fc;    /* Epic / Offer */
+      --accent-red: #f87171;       /* HP Low / Rejected */
+      --accent-slate: #94a3b8;     /* Ghosted */
+
+      --badge-applied-bg: rgba(74, 222, 128, 0.15);
+      --badge-applied-border: #4ade80;
+      --badge-applied-text: #4ade80;
+
+      --badge-interviewing-bg: rgba(251, 191, 36, 0.15);
+      --badge-interviewing-border: #fbbf24;
+      --badge-interviewing-text: #fbbf24;
+
+      --badge-offer-bg: rgba(192, 132, 252, 0.18);
+      --badge-offer-border: #c084fc;
+      --badge-offer-text: #d8b4fe;
+
+      --badge-rejected-bg: rgba(248, 113, 113, 0.15);
+      --badge-rejected-border: #f87171;
+      --badge-rejected-text: #f87171;
+
+      --badge-ghosted-bg: rgba(148, 163, 184, 0.15);
+      --badge-ghosted-border: #94a3b8;
+      --badge-ghosted-text: #cbd5e1;
+    }
+
+    /* Light Retro Theme (GameBoy / Paper Cartridge) */
+    [data-theme="light"] {
+      --bg-body: #f4f1ea;
+      --bg-grid: rgba(30, 41, 59, 0.05);
+      --bg-card: #fffdf8;
+      --bg-card-alt: #ebe6d9;
+      --bg-input: #ffffff;
+      --bg-table-row-hover: #f3efe4;
+
+      --border-color: #2b2d42;
+      --border-strong: #1b1d2b;
+      --shadow-color: #2b2d42;
+
+      --text-main: #1b1d2b;
+      --text-muted: #4b5563;
+      --text-dim: #6b7280;
+
+      --accent-primary: #0ea5e9;
+      --accent-primary-hover: #0284c7;
+      --accent-primary-text: #ffffff;
+
+      --accent-green: #16a34a;
+      --accent-amber: #d97706;
+      --accent-purple: #9333ea;
+      --accent-red: #dc2626;
+      --accent-slate: #475569;
+
+      --badge-applied-bg: #dcfce7;
+      --badge-applied-border: #15803d;
+      --badge-applied-text: #14532d;
+
+      --badge-interviewing-bg: #fef3c7;
+      --badge-interviewing-border: #b45309;
+      --badge-interviewing-text: #78350f;
+
+      --badge-offer-bg: #f3e8ff;
+      --badge-offer-border: #7e22ce;
+      --badge-offer-text: #581c87;
+
+      --badge-rejected-bg: #fee2e2;
+      --badge-rejected-border: #b91c1c;
+      --badge-rejected-text: #7f1d1d;
+
+      --badge-ghosted-bg: #e2e8f0;
+      --badge-ghosted-border: #475569;
+      --badge-ghosted-text: #1e293b;
+    }
+
+    /* =========================================================================
+       2. BASE RESET & LAYOUT
+       ========================================================================= */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-body);
+      background-image:
+        linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Pixel-styled reusable card */
+    .px-card {
+      background: var(--bg-card);
+      border: 3px solid var(--border-color);
+      box-shadow: var(--shadow-px) var(--shadow-color);
+      padding: 16px;
+    }
+
+    /* Pixel-styled buttons */
+    .px-btn {
+      font-family: var(--font-pixel);
+      font-size: 10px;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      padding: 10px 14px;
+      border: 3px solid var(--border-strong);
+      background: var(--bg-card-alt);
+      color: var(--text-main);
+      box-shadow: var(--shadow-px-sm) var(--shadow-color);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform var(--transition), box-shadow var(--transition), background var(--transition);
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .px-btn:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0px var(--shadow-color);
+    }
+
+    .px-btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 0px 0px 0px var(--shadow-color);
+    }
+
+    .px-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .px-btn-primary {
+      background: var(--accent-primary);
+      color: var(--accent-primary-text);
+      border-color: var(--border-strong);
+    }
+
+    .px-btn-primary:hover:not(:disabled) {
+      background: var(--accent-primary-hover);
+    }
+
+    .px-btn-green {
+      background: var(--accent-green);
+      color: #052e16;
+      border-color: var(--border-strong);
+    }
+
+    .px-btn-danger {
+      background: var(--accent-red);
+      color: #450a0a;
+      border-color: var(--border-strong);
+    }
+
+    .px-btn-sm {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 5px 9px;
+      border-width: 2px;
+      text-transform: none;
+    }
+
+    /* Inputs & Selects */
+    .px-input, .px-select {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-main);
+      background: var(--bg-input);
+      border: 2px solid var(--border-color);
+      padding: 9px 12px;
+      outline: none;
+      width: 100%;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .px-input:focus, .px-select:focus {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.25);
+    }
+
+    .px-input::placeholder {
+      color: var(--text-dim);
+    }
+
+    /* =========================================================================
+       3. HEADER
+       ========================================================================= */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      background: var(--accent-primary);
+      border: 3px solid var(--border-strong);
+      box-shadow: var(--shadow-px-sm) var(--shadow-color);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-pixel);
+      font-size: clamp(14px, 2.4vw, 20px);
+      line-height: 1.3;
+      color: var(--text-main);
+      text-shadow: 2px 2px 0px var(--shadow-color);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* =========================================================================
+       4. STATS BAR
+       ========================================================================= */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 12px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 3px solid var(--border-color);
+      box-shadow: var(--shadow-px-sm) var(--shadow-color);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .stat-label {
+      font-family: var(--font-pixel);
+      font-size: 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-value {
+      font-family: var(--font-pixel);
+      font-size: 20px;
+      color: var(--text-main);
+    }
+
+    .stat-card.accent-cyan { border-top: 5px solid var(--accent-primary); }
+    .stat-card.accent-green { border-top: 5px solid var(--accent-green); }
+    .stat-card.accent-amber { border-top: 5px solid var(--accent-amber); }
+    .stat-card.accent-purple { border-top: 5px solid var(--accent-purple); }
+    .stat-card.accent-red { border-top: 5px solid var(--accent-red); }
+    .stat-card.accent-slate { border-top: 5px solid var(--accent-slate); }
+
+    /* =========================================================================
+       5. QUICK-ADD BAR
+       ========================================================================= */
+    .quick-add-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-family: var(--font-pixel);
+      font-size: 11px;
+      color: var(--accent-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-clock {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--bg-input);
+      border: 2px solid var(--border-color);
+      padding: 4px 10px;
+    }
+
+    .quick-add-main {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+
+    .url-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .url-input {
+      font-size: 14px;
+      padding: 13px 14px;
+      border-width: 3px;
+    }
+
+    .quick-add-extras {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr 1.5fr;
+      gap: 10px;
+    }
+
+    .quick-add-extras.collapsed {
+      display: none;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .hint-bar {
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--text-dim);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* =========================================================================
+       6. TOOLBAR (SEARCH, FILTER, IMPORT/EXPORT)
+       ========================================================================= */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 200px;
+      max-width: 380px;
+    }
+
+    .filter-select {
+      width: auto;
+      min-width: 165px;
+    }
+
+    .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* =========================================================================
+       7. SPREADSHEET TABLE
+       ========================================================================= */
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      border: 3px solid var(--border-color);
+      background: var(--bg-input);
+    }
+
+    table.quest-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 920px;
+      font-size: 13px;
+    }
+
+    table.quest-table thead {
+      background: var(--bg-card-alt);
+      border-bottom: 3px solid var(--border-color);
+    }
+
+    table.quest-table th {
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      text-align: left;
+      padding: 12px 10px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      user-select: none;
+      border-right: 1px solid var(--border-color);
+    }
+
+    table.quest-table th.sortable {
+      cursor: pointer;
+    }
+
+    table.quest-table th.sortable:hover {
+      color: var(--accent-primary);
+    }
+
+    .sort-indicator {
+      margin-left: 5px;
+      color: var(--accent-primary);
+    }
+
+    table.quest-table tbody tr {
+      border-bottom: 1px solid var(--border-color);
+      transition: background var(--transition);
+    }
+
+    table.quest-table tbody tr:hover {
+      background: var(--bg-table-row-hover);
+    }
+
+    table.quest-table td {
+      padding: 8px 10px;
+      vertical-align: middle;
+      border-right: 1px solid var(--border-color);
+    }
+
+    table.quest-table td:last-child,
+    table.quest-table th:last-child {
+      border-right: none;
+    }
+
+    .col-id { width: 52px; text-align: center; color: var(--text-dim); font-weight: 700; }
+    .col-ts { width: 185px; white-space: nowrap; }
+    .col-url { min-width: 240px; max-width: 310px; }
+    .col-company { min-width: 150px; }
+    .col-status { width: 155px; }
+    .col-notes { min-width: 160px; }
+    .col-actions { width: 118px; text-align: center; white-space: nowrap; }
+
+    /* Editable Cell Triggers */
+    .editable-cell {
+      cursor: pointer;
+      padding: 4px 6px;
+      border: 1px dashed transparent;
+      min-height: 28px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      word-break: break-word;
+    }
+
+    .editable-cell:hover {
+      border-color: var(--accent-primary);
+      background: rgba(34, 211, 238, 0.06);
+    }
+
+    .url-cell-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .url-link {
+      color: var(--accent-primary);
+      text-decoration: none;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 210px;
+      display: inline-block;
+    }
+
+    .url-link:hover {
+      text-decoration: underline;
+    }
+
+    .icon-btn {
+      background: var(--bg-card-alt);
+      border: 2px solid var(--border-color);
+      color: var(--text-main);
+      padding: 4px 6px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+    }
+
+    .icon-btn.danger:hover {
+      border-color: var(--accent-red);
+      color: var(--accent-red);
+    }
+
+    /* Status Badges / Select */
+    .status-select {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 8px;
+      border: 2px solid;
+      cursor: pointer;
+      width: 100%;
+      outline: none;
+      background-color: transparent;
+    }
+
+    .status-Applied {
+      background: var(--badge-applied-bg);
+      border-color: var(--badge-applied-border);
+      color: var(--badge-applied-text);
+    }
+    .status-Interviewing {
+      background: var(--badge-interviewing-bg);
+      border-color: var(--badge-interviewing-border);
+      color: var(--badge-interviewing-text);
+    }
+    .status-Offer {
+      background: var(--badge-offer-bg);
+      border-color: var(--badge-offer-border);
+      color: var(--badge-offer-text);
+    }
+    .status-Rejected {
+      background: var(--badge-rejected-bg);
+      border-color: var(--badge-rejected-border);
+      color: var(--badge-rejected-text);
+    }
+    .status-Ghosted {
+      background: var(--badge-ghosted-bg);
+      border-color: var(--badge-ghosted-border);
+      color: var(--badge-ghosted-text);
+    }
+
+    .status-select option {
+      background: var(--bg-card);
+      color: var(--text-main);
+    }
+
+    .empty-state {
+      padding: 42px 20px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .empty-state-title {
+      font-family: var(--font-pixel);
+      font-size: 12px;
+      color: var(--text-main);
+      margin-bottom: 10px;
+    }
+
+    .table-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Inline editor inputs */
+    .inline-editor {
+      padding: 5px 7px;
+      font-size: 12px;
+      border: 2px solid var(--accent-primary);
+      background: var(--bg-card);
+      color: var(--text-main);
+      width: 100%;
+    }
+
+    /* =========================================================================
+       8. COLLAPSIBLE ACTION AUDIT LOG
+       ========================================================================= */
+    .audit-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .audit-body {
+      margin-top: 12px;
+      border-top: 2px dashed var(--border-color);
+      padding-top: 12px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .audit-body.collapsed {
+      display: none;
+    }
+
+    .audit-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .audit-item {
+      display: flex;
+      gap: 10px;
+      font-size: 12px;
+      padding: 6px 8px;
+      background: var(--bg-input);
+      border-left: 3px solid var(--accent-primary);
+      align-items: baseline;
+      flex-wrap: wrap;
+    }
+
+    .audit-time {
+      color: var(--text-dim);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .audit-type {
+      font-weight: 700;
+      color: var(--accent-amber);
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    /* =========================================================================
+       9. MODALS & TOASTS
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 6, 10, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 4px solid var(--border-strong);
+      box-shadow: 8px 8px 0px var(--shadow-color);
+      width: 100%;
+      max-width: 540px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-title {
+      font-family: var(--font-pixel);
+      font-size: 12px;
+      color: var(--accent-primary);
+    }
+
+    .modal-preview {
+      background: var(--bg-input);
+      border: 2px solid var(--border-color);
+      padding: 10px;
+      font-size: 12px;
+      max-height: 180px;
+      overflow-y: auto;
+      color: var(--text-muted);
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 1200;
+      max-width: calc(100vw - 40px);
+    }
+
+    .toast {
+      background: var(--bg-card);
+      border: 3px solid var(--accent-primary);
+      box-shadow: 4px 4px 0px var(--shadow-color);
+      padding: 10px 14px;
+      font-size: 12px;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: toastIn 0.18s ease-out;
+    }
+
+    .toast.success { border-color: var(--accent-green); }
+    .toast.warn { border-color: var(--accent-amber); }
+    .toast.error { border-color: var(--accent-red); }
+
+    @keyframes toastIn {
+      from { transform: translateY(14px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      .quick-add-main {
+        grid-template-columns: 1fr;
+      }
+      .quick-add-extras {
+        grid-template-columns: 1fr;
+      }
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- HEADER -->
+    <header class="header px-card">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="5" y="2" width="6" height="2" fill="#06141a"/>
+            <rect x="2" y="4" width="12" height="9" fill="#06141a"/>
+            <rect x="3" y="5" width="10" height="7" fill="#eef2ff"/>
+            <rect x="6" y="7" width="4" height="2" fill="#22d3ee"/>
+            <rect x="3" y="8" width="10" height="1" fill="#06141a"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">JOB QUEST TRACKER</h1>
+          <p class="brand-sub">Paste URL &rarr; Auto-timestamp &rarr; Level up your job search</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="themeToggleBtn" class="px-btn" title="Switch Dark / Light Retro Theme">
+          <span id="themeIcon">&#9788;</span> <span id="themeLabel">LIGHT</span>
+        </button>
+        <button id="undoBtn" class="px-btn" disabled title="Undo the last action">
+          &#8630; UNDO
+        </button>
+        <button id="clearAllBtn" class="px-btn px-btn-danger" title="Clear all job entries">
+          &#10005; CLEAR
+        </button>
+      </div>
+    </header>
+
+    <!-- STATS BAR -->
+    <section class="stats-grid" aria-label="Application statistics">
+      <div class="stat-card accent-cyan">
+        <span class="stat-label">Total Applied</span>
+        <span class="stat-value" id="statTotal">0</span>
+      </div>
+      <div class="stat-card accent-green">
+        <span class="stat-label">Today</span>
+        <span class="stat-value" id="statToday">0</span>
+      </div>
+      <div class="stat-card accent-amber">
+        <span class="stat-label">This Week</span>
+        <span class="stat-value" id="statWeek">0</span>
+      </div>
+      <div class="stat-card accent-amber">
+        <span class="stat-label">Interviewing</span>
+        <span class="stat-value" id="statInterviewing">0</span>
+      </div>
+      <div class="stat-card accent-purple">
+        <span class="stat-label">Offers</span>
+        <span class="stat-value" id="statOffers">0</span>
+      </div>
+      <div class="stat-card accent-red">
+        <span class="stat-label">Rejected / Ghosted</span>
+        <span class="stat-value" id="statClosed">0</span>
+      </div>
+    </section>
+
+    <!-- QUICK-ADD URL BAR -->
+    <section class="px-card" aria-label="Quick add job application">
+      <div class="quick-add-header">
+        <div class="section-title">&#9654; QUICK LOG APPLICATION</div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="live-clock" id="liveClock">Loading clock...</span>
+          <button type="button" id="toggleExtrasBtn" class="px-btn px-btn-sm">
+            + Optional Fields
+          </button>
+        </div>
+      </div>
+
+      <form id="quickAddForm" autocomplete="off">
+        <div class="quick-add-main">
+          <div class="url-input-wrap">
+            <input
+              type="text"
+              id="urlInput"
+              class="px-input url-input"
+              placeholder="Paste job posting URL (e.g. https://jobs.lever.co/acme/software-engineer) & press Enter..."
+              required
+              aria-label="Job Posting URL"
+            />
+          </div>
+          <button type="submit" class="px-btn px-btn-green">
+            + LOG APPLICATION
+          </button>
+        </div>
+
+        <div id="quickAddExtras" class="quick-add-extras collapsed">
+          <div class="field-group">
+            <label for="companyInput" class="field-label">Company / Role (auto-detected if blank)</label>
+            <input type="text" id="companyInput" class="px-input" placeholder="e.g. Acme Corp - Frontend Dev" />
+          </div>
+          <div class="field-group">
+            <label for="statusInput" class="field-label">Status</label>
+            <select id="statusInput" class="px-select">
+              <option value="Applied" selected>Applied</option>
+              <option value="Interviewing">Interviewing</option>
+              <option value="Offer">Offer</option>
+              <option value="Rejected">Rejected</option>
+              <option value="Ghosted">Ghosted</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="notesInput" class="field-label">Notes</label>
+            <input type="text" id="notesInput" class="px-input" placeholder="Referral, salary range, remote..." />
+          </div>
+        </div>
+
+        <div class="hint-bar">
+          <span>Tip: Press <strong>Enter</strong> to log instantly with current local date &amp; time.</span>
+          <span id="autoHintPreview"></span>
+        </div>
+      </form>
+    </section>
+
+    <!-- SPREADSHEET TABLE CARD -->
+    <section class="px-card" aria-label="Job applications spreadsheet">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <input
+            type="text"
+            id="searchInput"
+            class="px-input search-box"
+            placeholder="Search URL, company, role, notes..."
+            aria-label="Search applications"
+          />
+          <select id="statusFilter" class="px-select filter-select" aria-label="Filter by status">
+            <option value="ALL">Status: All</option>
+            <option value="Applied">Status: Applied</option>
+            <option value="Interviewing">Status: Interviewing</option>
+            <option value="Offer">Status: Offer</option>
+            <option value="Rejected">Status: Rejected</option>
+            <option value="Ghosted">Status: Ghosted</option>
+          </select>
+        </div>
+
+        <div class="toolbar-right">
+          <input type="file" id="importFileInput" accept=".csv,.json,text/csv,application/json" style="display:none;" />
+          <button id="importBtn" class="px-btn px-btn-sm" title="Import .CSV or .JSON">
+            &#8679; Import CSV/JSON
+          </button>
+          <button id="exportCsvBtn" class="px-btn px-btn-sm" title="Export spreadsheet as .CSV">
+            &#8681; Export .CSV
+          </button>
+          <button id="exportJsonBtn" class="px-btn px-btn-sm px-btn-primary" title="Export full data &amp; audit log as .JSON">
+            &#8681; Export .JSON
+          </button>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="quest-table">
+          <thead>
+            <tr>
+              <th class="col-id sortable" data-sort="id"># <span class="sort-indicator" id="sort-id"></span></th>
+              <th class="col-ts sortable" data-sort="timestamp">Timestamp <span class="sort-indicator" id="sort-timestamp"></span></th>
+              <th class="col-url sortable" data-sort="url">Job URL <span class="sort-indicator" id="sort-url"></span></th>
+              <th class="col-company sortable" data-sort="company">Company / Role <span class="sort-indicator" id="sort-company"></span></th>
+              <th class="col-status sortable" data-sort="status">Status <span class="sort-indicator" id="sort-status"></span></th>
+              <th class="col-notes">Notes</th>
+              <th class="col-actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-footer">
+        <span id="rowCountLabel">Showing 0 entries</span>
+        <span>Click any Timestamp, URL, Company/Role, or Notes cell to edit inline.</span>
+      </div>
+    </section>
+
+    <!-- ACTION AUDIT LOG -->
+    <section class="px-card" aria-label="Action audit log">
+      <div class="audit-header" id="auditToggleHeader">
+        <div class="section-title">
+          <span id="auditChevron">&#9654;</span> ACTION AUDIT LOG (<span id="auditCount">0</span>)
+        </div>
+        <span style="font-size:11px; color:var(--text-muted);">Click to expand / collapse</span>
+      </div>
+      <div class="audit-body collapsed" id="auditBody">
+        <ul class="audit-list" id="auditList"></ul>
+      </div>
+    </section>
+  </div>
+
+  <!-- IMPORT MODAL -->
+  <div class="modal-backdrop" id="importModal" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
+    <div class="modal-box">
+      <h2 class="modal-title" id="importModalTitle">IMPORT DATA PREVIEW</h2>
+      <p id="importSummary" style="font-size:13px;"></p>
+      <div class="modal-preview" id="importPreview"></div>
+      <div class="modal-actions">
+        <button id="importCancelBtn" class="px-btn px-btn-sm">Cancel</button>
+        <button id="importReplaceBtn" class="px-btn px-btn-sm px-btn-danger">Replace All</button>
+        <button id="importMergeBtn" class="px-btn px-btn-sm px-btn-green">Merge Entries</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULL ROW EDIT MODAL -->
+  <div class="modal-backdrop" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-box">
+      <h2 class="modal-title" id="editModalTitle">EDIT APPLICATION</h2>
+      <form id="editModalForm" style="display:flex; flex-direction:column; gap:10px;">
+        <input type="hidden" id="editId" />
+        <div class="field-group">
+          <label for="editTimestamp" class="field-label">Timestamp (Local Date &amp; Time)</label>
+          <input type="datetime-local" id="editTimestamp" class="px-input" step="1" required />
+        </div>
+        <div class="field-group">
+          <label for="editUrl" class="field-label">Job URL</label>
+          <input type="text" id="editUrl" class="px-input" required />
+        </div>
+        <div class="field-group">
+          <label for="editCompany" class="field-label">Company / Role</label>
+          <input type="text" id="editCompany" class="px-input" />
+        </div>
+        <div class="field-group">
+          <label for="editStatus" class="field-label">Status</label>
+          <select id="editStatus" class="px-select">
+            <option value="Applied">Applied</option>
+            <option value="Interviewing">Interviewing</option>
+            <option value="Offer">Offer</option>
+            <option value="Rejected">Rejected</option>
+            <option value="Ghosted">Ghosted</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="editNotes" class="field-label">Notes</label>
+          <input type="text" id="editNotes" class="px-input" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="editCancelBtn" class="px-btn px-btn-sm">Cancel</button>
+          <button type="submit" class="px-btn px-btn-sm px-btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION MODAL (No native alert/confirm) -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-box">
+      <h2 class="modal-title" id="confirmModalTitle">CONFIRM ACTION</h2>
+      <p id="confirmModalMessage" style="font-size:13px;"></p>
+      <div class="modal-actions">
+        <button id="confirmCancelBtn" class="px-btn px-btn-sm">Cancel</button>
+        <button id="confirmOkBtn" class="px-btn px-btn-sm px-btn-danger">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =======================================================================
+         1. CONSTANTS & STATE
+         ======================================================================= */
+      const STORAGE_KEY = 'job_quest_tracker_v1';
+      const VALID_STATUSES = ['Applied', 'Interviewing', 'Offer', 'Rejected', 'Ghosted'];
+
+      let state = {
+        entries: [],
+        auditLog: [],
+        nextId: 1,
+        theme: 'dark',
+        sortField: 'timestamp',
+        sortDir: 'desc'
+      };
+
+      // Undo stack stores serialized snapshots of entries, nextId
+      let undoStack = [];
+      let pendingImport = null;
+      let confirmCallback = null;
+
+      /* =======================================================================
+         2. DOM REFERENCES
+         ======================================================================= */
+      const el = {
+        themeToggleBtn: document.getElementById('themeToggleBtn'),
+        themeIcon: document.getElementById('themeIcon'),
+        themeLabel: document.getElementById('themeLabel'),
+        undoBtn: document.getElementById('undoBtn'),
+        clearAllBtn: document.getElementById('clearAllBtn'),
+
+        statTotal: document.getElementById('statTotal'),
+        statToday: document.getElementById('statToday'),
+        statWeek: document.getElementById('statWeek'),
+        statInterviewing: document.getElementById('statInterviewing'),
+        statOffers: document.getElementById('statOffers'),
+        statClosed: document.getElementById('statClosed'),
+
+        liveClock: document.getElementById('liveClock'),
+        toggleExtrasBtn: document.getElementById('toggleExtrasBtn'),
+        quickAddForm: document.getElementById('quickAddForm'),
+        quickAddExtras: document.getElementById('quickAddExtras'),
+        urlInput: document.getElementById('urlInput'),
+        companyInput: document.getElementById('companyInput'),
+        statusInput: document.getElementById('statusInput'),
+        notesInput: document.getElementById('notesInput'),
+        autoHintPreview: document.getElementById('autoHintPreview'),
+
+        searchInput: document.getElementById('searchInput'),
+        statusFilter: document.getElementById('statusFilter'),
+        importBtn: document.getElementById('importBtn'),
+        importFileInput: document.getElementById('importFileInput'),
+        exportCsvBtn: document.getElementById('exportCsvBtn'),
+        exportJsonBtn: document.getElementById('exportJsonBtn'),
+
+        tableBody: document.getElementById('tableBody'),
+        rowCountLabel: document.getElementById('rowCountLabel'),
+
+        auditToggleHeader: document.getElementById('auditToggleHeader'),
+        auditChevron: document.getElementById('auditChevron'),
+        auditBody: document.getElementById('auditBody'),
+        auditCount: document.getElementById('auditCount'),
+        auditList: document.getElementById('auditList'),
+
+        importModal: document.getElementById('importModal'),
+        importSummary: document.getElementById('importSummary'),
+        importPreview: document.getElementById('importPreview'),
+        importCancelBtn: document.getElementById('importCancelBtn'),
+        importReplaceBtn: document.getElementById('importReplaceBtn'),
+        importMergeBtn: document.getElementById('importMergeBtn'),
+
+        editModal: document.getElementById('editModal'),
+        editModalForm: document.getElementById('editModalForm'),
+        editId: document.getElementById('editId'),
+        editTimestamp: document.getElementById('editTimestamp'),
+        editUrl: document.getElementById('editUrl'),
+        editCompany: document.getElementById('editCompany'),
+        editStatus: document.getElementById('editStatus'),
+        editNotes: document.getElementById('editNotes'),
+        editCancelBtn: document.getElementById('editCancelBtn'),
+
+        confirmModal: document.getElementById('confirmModal'),
+        confirmModalTitle: document.getElementById('confirmModalTitle'),
+        confirmModalMessage: document.getElementById('confirmModalMessage'),
+        confirmCancelBtn: document.getElementById('confirmCancelBtn'),
+        confirmOkBtn: document.getElementById('confirmOkBtn'),
+
+        toastContainer: document.getElementById('toastContainer')
+      };
+
+      /* =======================================================================
+         3. UTILITIES
+         ======================================================================= */
+      function normalizeUrl(raw) {
+        const trimmed = (raw || '').trim();
+        if (!trimmed) return '';
+        if (/^https?:\/\//i.test(trimmed)) return trimmed;
+        return 'https://' + trimmed;
+      }
+
+      function extractCompanyHint(rawUrl) {
+        try {
+          const url = new URL(normalizeUrl(rawUrl));
+          const hostParts = url.hostname.replace(/^www\./i, '').split('.');
+          const domain = hostParts[0] || '';
+          const pathParts = url.pathname.split('/').filter(Boolean);
+
+          // Handle common ATS boards like lever.co/company, greenhouse.io/company, ashbyhq.com/company
+          const atsHosts = ['greenhouse', 'lever', 'ashbyhq', 'workday', 'myworkdayjobs', 'smartrecruiters', 'breezy', 'recruitee', 'jobvite'];
+          if (atsHosts.includes(domain.toLowerCase()) && pathParts.length > 0) {
+            return formatSlug(pathParts[0]);
+          }
+          if (domain.toLowerCase() === 'jobs' && hostParts.length > 2) {
+            return formatSlug(hostParts[1]);
+          }
+          if (domain.toLowerCase() === 'careers' && hostParts.length > 2) {
+            return formatSlug(hostParts[1]);
+          }
+          return formatSlug(domain);
+        } catch {
+          return '';
+        }
+      }
+
+      function formatSlug(slug) {
+        return slug
+          .replace(/[-_]+/g, ' ')
+          .replace(/\b\w/g, (c) => c.toUpperCase())
+          .trim();
+      }
+
+      function pad(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      // Format ISO timestamp to local readable string: YYYY-MM-DD HH:MM:SS
+      function formatDisplayTimestamp(isoOrDate) {
+        const d = new Date(isoOrDate);
+        if (isNaN(d.getTime())) return String(isoOrDate || '');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+      }
+
+      // Convert ISO string to datetime-local input value
+      function toDateTimeLocal(isoStr) {
+        const d = new Date(isoStr);
+        if (isNaN(d.getTime())) {
+          const now = new Date();
+          return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+        }
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+      }
+
+      function escapeCsvField(val) {
+        const str = String(val ?? '');
+        if (/[",\n\r]/.test(str)) {
+          return '"' + str.replace(/"/g, '""') + '"';
+        }
+        return str;
+      }
+
+      // RFC-4180 aware CSV parser
+      function parseCsv(text) {
+        const rows = [];
+        let currentRow = [];
+        let currentField = '';
+        let inQuotes = false;
+
+        for (let i = 0; i < text.length; i++) {
+          const char = text[i];
+          const next = text[i + 1];
+
+          if (inQuotes) {
+            if (char === '"' && next === '"') {
+              currentField += '"';
+              i++;
+            } else if (char === '"') {
+              inQuotes = false;
+            } else {
+              currentField += char;
+            }
+          } else {
+            if (char === '"') {
+              inQuotes = true;
+            } else if (char === ',') {
+              currentRow.push(currentField);
+              currentField = '';
+            } else if (char === '\r' && next === '\n') {
+              currentRow.push(currentField);
+              rows.push(currentRow);
+              currentRow = [];
+              currentField = '';
+              i++;
+            } else if (char === '\n' || char === '\r') {
+              currentRow.push(currentField);
+              rows.push(currentRow);
+              currentRow = [];
+              currentField = '';
+            } else {
+              currentField += char;
+            }
+          }
+        }
+        if (currentField.length > 0 || currentRow.length > 0) {
+          currentRow.push(currentField);
+          rows.push(currentRow);
+        }
+        return rows;
+      }
+
+      function downloadFile(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function copyToClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => showToast('Copied URL to clipboard!', 'success'),
+            () => fallbackCopy(text)
+          );
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Copied URL to clipboard!', 'success');
+        } catch {
+          showToast('Could not copy automatically.', 'error');
+        }
+        document.body.removeChild(ta);
+      }
+
+      /* =======================================================================
+         4. TOASTS & CONFIRM MODAL
+         ======================================================================= */
+      function showToast(message, type = 'info') {
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.textContent = message;
+        el.toastContainer.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(8px)';
+          toast.style.transition = '0.2s ease';
+          setTimeout(() => toast.remove(), 220);
+        }, 2800);
+      }
+
+      function openConfirm(title, message, onConfirm) {
+        el.confirmModalTitle.textContent = title;
+        el.confirmModalMessage.textContent = message;
+        confirmCallback = onConfirm;
+        el.confirmModal.classList.add('open');
+      }
+
+      /* =======================================================================
+         5. PERSISTENCE, UNDO & AUDIT LOG
+         ======================================================================= */
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          showToast('Warning: localStorage quota exceeded.', 'error');
+        }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            state.entries = Array.isArray(parsed.entries) ? parsed.entries : [];
+            state.auditLog = Array.isArray(parsed.auditLog) ? parsed.auditLog : [];
+            state.nextId = typeof parsed.nextId === 'number' ? parsed.nextId : (state.entries.reduce((m, e) => Math.max(m, e.id || 0), 0) + 1);
+            state.theme = parsed.theme === 'light' ? 'light' : 'dark';
+            state.sortField = parsed.sortField || 'timestamp';
+            state.sortDir = parsed.sortDir || 'desc';
+          }
+        } catch {
+          state.entries = [];
+          state.auditLog = [];
+        }
+        applyTheme(state.theme);
+      }
+
+      function pushUndoSnapshot() {
+        undoStack.push(JSON.stringify({
+          entries: state.entries,
+          nextId: state.nextId
+        }));
+        if (undoStack.length > 30) undoStack.shift();
+        el.undoBtn.disabled = undoStack.length === 0;
+      }
+
+      function logAudit(type, detail) {
+        state.auditLog.unshift({
+          timestamp: new Date().toISOString(),
+          type,
+          detail
+        });
+        if (state.auditLog.length > 200) state.auditLog.pop();
+      }
+
+      function undoLastAction() {
+        if (undoStack.length === 0) return;
+        const snapshot = JSON.parse(undoStack.pop());
+        state.entries = snapshot.entries;
+        state.nextId = snapshot.nextId;
+        el.undoBtn.disabled = undoStack.length === 0;
+        logAudit('UNDO', 'Reverted last data modification');
+        saveState();
+        renderAll();
+        showToast('Last action undone!', 'warn');
+      }
+
+      function applyTheme(theme) {
+        state.theme = theme;
+        document.documentElement.setAttribute('data-theme', theme);
+        if (theme === 'dark') {
+          el.themeIcon.innerHTML = '&#9788;';
+          el.themeLabel.textContent = 'LIGHT';
+        } else {
+          el.themeIcon.innerHTML = '&#9790;';
+          el.themeLabel.textContent = 'DARK';
+        }
+      }
+
+      /* =======================================================================
+         6. CORE CRUD ACTIONS
+         ======================================================================= */
+      function addEntry(rawUrl, company, status, notes) {
+        const cleanUrl = normalizeUrl(rawUrl);
+        if (!cleanUrl) return;
+
+        pushUndoSnapshot();
+        const nowIso = new Date().toISOString();
+        const detectedCompany = (company || '').trim() || extractCompanyHint(cleanUrl);
+        const entry = {
+          id: state.nextId++,
+          timestamp: nowIso,
+          url: cleanUrl,
+          company: detectedCompany,
+          status: VALID_STATUSES.includes(status) ? status : 'Applied',
+          notes: (notes || '').trim()
+        };
+
+        state.entries.unshift(entry);
+        logAudit('ADD', `#${entry.id} ${entry.company || entry.url}`);
+        saveState();
+        renderAll();
+        showToast(`Logged #${entry.id}: ${entry.company || 'Job Application'}`, 'success');
+      }
+
+      function updateEntryField(id, field, value) {
+        const entry = state.entries.find((e) => e.id === id);
+        if (!entry) return;
+
+        let newVal = value;
+        if (field === 'url') newVal = normalizeUrl(value);
+        if (field === 'timestamp') {
+          const parsed = new Date(value);
+          if (isNaN(parsed.getTime())) {
+            showToast('Invalid date/time format.', 'error');
+            return;
+          }
+          newVal = parsed.toISOString();
+        }
+        if (entry[field] === newVal) return;
+
+        pushUndoSnapshot();
+        entry[field] = newVal;
+        logAudit('EDIT', `#${id} updated ${field}`);
+        saveState();
+        renderAll();
+        showToast(`Updated ${field} on #${id}`, 'info');
+      }
+
+      function deleteEntry(id) {
+        const entry = state.entries.find((e) => e.id === id);
+        if (!entry) return;
+        pushUndoSnapshot();
+        state.entries = state.entries.filter((e) => e.id !== id);
+        logAudit('DELETE', `Removed #${id} ${entry.company || entry.url}`);
+        saveState();
+        renderAll();
+        showToast(`Deleted #${id}`, 'warn');
+      }
+
+      /* =======================================================================
+         7. RENDERING
+         ======================================================================= */
+      function getFilteredAndSortedEntries() {
+        const query = el.searchInput.value.trim().toLowerCase();
+        const statusFilter = el.statusFilter.value;
+
+        const filtered = state.entries.filter((e) => {
+          if (statusFilter !== 'ALL' && e.status !== statusFilter) return false;
+          if (!query) return true;
+          return (
+            String(e.id).includes(query) ||
+            (e.url || '').toLowerCase().includes(query) ||
+            (e.company || '').toLowerCase().includes(query) ||
+            (e.notes || '').toLowerCase().includes(query) ||
+            (e.status || '').toLowerCase().includes(query) ||
+            formatDisplayTimestamp(e.timestamp).toLowerCase().includes(query)
+          );
+        });
+
+        const dir = state.sortDir === 'asc' ? 1 : -1;
+        filtered.sort((a, b) => {
+          const f = state.sortField;
+          if (f === 'id') return (a.id - b.id) * dir;
+          if (f === 'timestamp') return (new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()) * dir;
+          return String(a[f] || '').localeCompare(String(b[f] || '')) * dir;
+        });
+
+        return filtered;
+      }
+
+      function renderStats() {
+        const now = new Date();
+        const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        const startOfWeek = startOfToday - 6 * 24 * 60 * 60 * 1000;
+
+        let todayCount = 0;
+        let weekCount = 0;
+        let interviewing = 0;
+        let offers = 0;
+        let closed = 0;
+
+        for (const e of state.entries) {
+          const t = new Date(e.timestamp).getTime();
+          if (t >= startOfToday) todayCount++;
+          if (t >= startOfWeek) weekCount++;
+          if (e.status === 'Interviewing') interviewing++;
+          if (e.status === 'Offer') offers++;
+          if (e.status === 'Rejected' || e.status === 'Ghosted') closed++;
+        }
+
+        el.statTotal.textContent = state.entries.length;
+        el.statToday.textContent = todayCount;
+        el.statWeek.textContent = weekCount;
+        el.statInterviewing.textContent = interviewing;
+        el.statOffers.textContent = offers;
+        el.statClosed.textContent = closed;
+      }
+
+      function renderSortIndicators() {
+        ['id', 'timestamp', 'url', 'company', 'status'].forEach((field) => {
+          const span = document.getElementById(`sort-${field}`);
+          if (!span) return;
+          if (state.sortField === field) {
+            span.textContent = state.sortDir === 'asc' ? '▲' : '▼';
+          } else {
+            span.textContent = '';
+          }
+        });
+      }
+
+      function renderTable() {
+        const rows = getFilteredAndSortedEntries();
+        el.tableBody.innerHTML = '';
+
+        if (rows.length === 0) {
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = 7;
+          td.className = 'empty-state';
+          td.innerHTML = `
+            <div class="empty-state-title">NO QUESTS FOUND</div>
+            <div>${state.entries.length === 0
+              ? 'Paste a job URL above and press Enter to log your first application!'
+              : 'No entries match your current search or status filter.'}</div>
+          `;
+          tr.appendChild(td);
+          el.tableBody.appendChild(tr);
+          el.rowCountLabel.textContent = `Showing 0 of ${state.entries.length} entries`;
+          return;
+        }
+
+        rows.forEach((entry) => {
+          const tr = document.createElement('tr');
+
+          // 1. ID
+          const tdId = document.createElement('td');
+          tdId.className = 'col-id';
+          tdId.textContent = entry.id;
+          tr.appendChild(tdId);
+
+          // 2. Timestamp (inline editable with datetime-local)
+          const tdTs = document.createElement('td');
+          tdTs.className = 'col-ts';
+          const tsDiv = document.createElement('div');
+          tsDiv.className = 'editable-cell';
+          tsDiv.title = 'Click to edit timestamp';
+          tsDiv.textContent = formatDisplayTimestamp(entry.timestamp);
+          tsDiv.addEventListener('click', () => startInlineEdit(tdTs, entry, 'timestamp', 'datetime-local'));
+          tdTs.appendChild(tsDiv);
+          tr.appendChild(tdTs);
+
+          // 3. URL (clickable link + copy + inline edit trigger)
+          const tdUrl = document.createElement('td');
+          tdUrl.className = 'col-url';
+          const urlWrap = document.createElement('div');
+          urlWrap.className = 'url-cell-content';
+
+          const link = document.createElement('a');
+          link.className = 'url-link';
+          link.href = entry.url;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.title = entry.url;
+          link.textContent = entry.url.replace(/^https?:\/\/(www\.)?/i, '');
+
+          const urlBtns = document.createElement('div');
+          urlBtns.style.display = 'flex';
+          urlBtns.style.gap = '4px';
+
+          const copyBtn = document.createElement('button');
+          copyBtn.className = 'icon-btn';
+          copyBtn.title = 'Copy URL';
+          copyBtn.textContent = 'Copy';
+          copyBtn.addEventListener('click', () => copyToClipboard(entry.url));
+
+          const editUrlBtn = document.createElement('button');
+          editUrlBtn.className = 'icon-btn';
+          editUrlBtn.title = 'Edit URL inline';
+          editUrlBtn.innerHTML = '&#9998;';
+          editUrlBtn.addEventListener('click', () => startInlineEdit(tdUrl, entry, 'url', 'text'));
+
+          urlBtns.appendChild(copyBtn);
+          urlBtns.appendChild(editUrlBtn);
+          urlWrap.appendChild(link);
+          urlWrap.appendChild(urlBtns);
+          tdUrl.appendChild(urlWrap);
+          tr.appendChild(tdUrl);
+
+          // 4. Company / Role (inline editable)
+          const tdCompany = document.createElement('td');
+          tdCompany.className = 'col-company';
+          const compDiv = document.createElement('div');
+          compDiv.className = 'editable-cell';
+          compDiv.title = 'Click to edit company / role';
+          compDiv.textContent = entry.company || '—';
+          if (!entry.company) compDiv.style.color = 'var(--text-dim)';
+          compDiv.addEventListener('click', () => startInlineEdit(tdCompany, entry, 'company', 'text'));
+          tdCompany.appendChild(compDiv);
+          tr.appendChild(tdCompany);
+
+          // 5. Status (color-coded inline dropdown)
+          const tdStatus = document.createElement('td');
+          tdStatus.className = 'col-status';
+          const select = document.createElement('select');
+          select.className = `status-select status-${entry.status}`;
+          select.ariaLabel = `Status for entry ${entry.id}`;
+          VALID_STATUSES.forEach((s) => {
+            const opt = document.createElement('option');
+            opt.value = s;
+            opt.textContent = s;
+            if (s === entry.status) opt.selected = true;
+            select.appendChild(opt);
+          });
+          select.addEventListener('change', (ev) => {
+            updateEntryField(entry.id, 'status', ev.target.value);
+          });
+          tdStatus.appendChild(select);
+          tr.appendChild(tdStatus);
+
+          // 6. Notes (inline editable)
+          const tdNotes = document.createElement('td');
+          tdNotes.className = 'col-notes';
+          const notesDiv = document.createElement('div');
+          notesDiv.className = 'editable-cell';
+          notesDiv.title = 'Click to edit notes';
+          notesDiv.textContent = entry.notes || 'Add note...';
+          if (!entry.notes) notesDiv.style.color = 'var(--text-dim)';
+          notesDiv.addEventListener('click', () => startInlineEdit(tdNotes, entry, 'notes', 'text'));
+          tdNotes.appendChild(notesDiv);
+          tr.appendChild(tdNotes);
+
+          // 7. Actions (Modal Edit & Delete)
+          const tdActions = document.createElement('td');
+          tdActions.className = 'col-actions';
+          const editBtn = document.createElement('button');
+          editBtn.className = 'icon-btn';
+          editBtn.title = 'Open full editor';
+          editBtn.textContent = 'Edit';
+          editBtn.style.marginRight = '5px';
+          editBtn.addEventListener('click', () => openEditModal(entry));
+
+          const delBtn = document.createElement('button');
+          delBtn.className = 'icon-btn danger';
+          delBtn.title = 'Delete entry';
+          delBtn.innerHTML = '&#10005;';
+          delBtn.addEventListener('click', () => deleteEntry(entry.id));
+
+          tdActions.appendChild(editBtn);
+          tdActions.appendChild(delBtn);
+          tr.appendChild(tdActions);
+
+          el.tableBody.appendChild(tr);
+        });
+
+        el.rowCountLabel.textContent = `Showing ${rows.length} of ${state.entries.length} entries`;
+      }
+
+      function startInlineEdit(cell, entry, field, inputType) {
+        if (cell.querySelector('.inline-editor')) return;
+        const input = document.createElement('input');
+        input.type = inputType;
+        input.className = 'inline-editor';
+        if (inputType === 'datetime-local') {
+          input.step = '1';
+          input.value = toDateTimeLocal(entry[field]);
+        } else {
+          input.value = entry[field] || '';
+        }
+
+        const commit = () => {
+          updateEntryField(entry.id, field, input.value);
+          renderTable();
+        };
+
+        input.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter') {
+            ev.preventDefault();
+            commit();
+          } else if (ev.key === 'Escape') {
+            renderTable();
+          }
+        });
+        input.addEventListener('blur', commit);
+
+        cell.innerHTML = '';
+        cell.appendChild(input);
+        input.focus();
+        if (inputType === 'text') input.select();
+      }
+
+      function renderAuditLog() {
+        el.auditCount.textContent = state.auditLog.length;
+        el.auditList.innerHTML = '';
+        if (state.auditLog.length === 0) {
+          const li = document.createElement('li');
+          li.className = 'audit-item';
+          li.textContent = 'No actions recorded yet.';
+          el.auditList.appendChild(li);
+          return;
+        }
+        state.auditLog.forEach((item) => {
+          const li = document.createElement('li');
+          li.className = 'audit-item';
+          li.innerHTML = `
+            <span class="audit-time">${formatDisplayTimestamp(item.timestamp)}</span>
+            <span class="audit-type">[${item.type}]</span>
+            <span></span>
+          `;
+          li.lastElementChild.textContent = item.detail;
+          el.auditList.appendChild(li);
+        });
+      }
+
+      function renderAll() {
+        renderStats();
+        renderSortIndicators();
+        renderTable();
+        renderAuditLog();
+        el.undoBtn.disabled = undoStack.length === 0;
+      }
+
+      /* =======================================================================
+         8. MODALS (EDIT & IMPORT/EXPORT)
+         ======================================================================= */
+      function openEditModal(entry) {
+        el.editId.value = entry.id;
+        el.editTimestamp.value = toDateTimeLocal(entry.timestamp);
+        el.editUrl.value = entry.url;
+        el.editCompany.value = entry.company || '';
+        el.editStatus.value = entry.status || 'Applied';
+        el.editNotes.value = entry.notes || '';
+        el.editModal.classList.add('open');
+      }
+
+      function exportCsv() {
+        const headers = ['ID', 'Timestamp', 'URL', 'Company/Role', 'Status', 'Notes'];
+        const lines = [headers.join(',')];
+        state.entries.forEach((e) => {
+          lines.push([
+            escapeCsvField(e.id),
+            escapeCsvField(formatDisplayTimestamp(e.timestamp)),
+            escapeCsvField(e.url),
+            escapeCsvField(e.company || ''),
+            escapeCsvField(e.status || 'Applied'),
+            escapeCsvField(e.notes || '')
+          ].join(','));
+        });
+        const filename = `job-quest-tracker-${new Date().toISOString().slice(0, 10)}.csv`;
+        downloadFile(lines.join('\n'), filename, 'text/csv;charset=utf-8;');
+        logAudit('EXPORT', `Exported ${state.entries.length} entries to ${filename}`);
+        saveState();
+        renderAuditLog();
+        showToast(`Exported CSV (${state.entries.length} rows)`, 'success');
+      }
+
+      function exportJson() {
+        const payload = {
+          app: 'Job Quest Tracker',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          entries: state.entries,
+          auditLog: state.auditLog
+        };
+        const filename = `job-quest-tracker-${new Date().toISOString().slice(0, 10)}.json`;
+        downloadFile(JSON.stringify(payload, null, 2), filename, 'application/json');
+        logAudit('EXPORT', `Exported ${state.entries.length} entries to ${filename}`);
+        saveState();
+        renderAuditLog();
+        showToast(`Exported JSON (${state.entries.length} rows)`, 'success');
+      }
+
+      function handleImportFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const text = String(ev.target.result || '');
+          const isJson = file.name.toLowerCase().endsWith('.json') || text.trim().startsWith('{') || text.trim().startsWith('[');
+          let parsedEntries = [];
+          let importedAudit = [];
+
+          try {
+            if (isJson) {
+              const data = JSON.parse(text);
+              const list = Array.isArray(data) ? data : (Array.isArray(data.entries) ? data.entries : []);
+              parsedEntries = list.map((item) => ({
+                id: Number(item.id) || null,
+                timestamp: item.timestamp && !isNaN(new Date(item.timestamp).getTime())
+                  ? new Date(item.timestamp).toISOString()
+                  : new Date().toISOString(),
+                url: normalizeUrl(item.url || item.URL || ''),
+                company: item.company || item['Company/Role'] || extractCompanyHint(item.url || ''),
+                status: VALID_STATUSES.includes(item.status) ? item.status : 'Applied',
+                notes: item.notes || ''
+              })).filter((e) => Boolean(e.url));
+              if (Array.isArray(data.auditLog)) importedAudit = data.auditLog;
+            } else {
+              const rows = parseCsv(text);
+              if (rows.length < 2) throw new Error('CSV needs a header row and at least one entry.');
+              const header = rows[0].map((h) => h.trim().toLowerCase());
+              const idx = (names) => header.findIndex((h) => names.some((n) => h.includes(n)));
+
+              const iId = idx(['id', '#']);
+              const iTs = idx(['timestamp', 'date', 'time']);
+              const iUrl = idx(['url', 'link']);
+              const iComp = idx(['company', 'role', 'title']);
+              const iStatus = idx(['status', 'state']);
+              const iNotes = idx(['note', 'comment']);
+
+              if (iUrl === -1) throw new Error('CSV must contain a URL column.');
+
+              parsedEntries = rows.slice(1).map((r) => {
+                const rawUrl = r[iUrl] || '';
+                const cleanUrl = normalizeUrl(rawUrl);
+                if (!cleanUrl) return null;
+                const tsRaw = iTs !== -1 ? r[iTs] : '';
+                const d = tsRaw ? new Date(tsRaw) : new Date();
+                const statusRaw = iStatus !== -1 ? (r[iStatus] || '').trim() : 'Applied';
+                const status = VALID_STATUSES.find((s) => s.toLowerCase() === statusRaw.toLowerCase()) || 'Applied';
+                return {
+                  id: iId !== -1 && Number(r[iId]) ? Number(r[iId]) : null,
+                  timestamp: !isNaN(d.getTime()) ? d.toISOString() : new Date().toISOString(),
+                  url: cleanUrl,
+                  company: (iComp !== -1 ? r[iComp] : '') || extractCompanyHint(cleanUrl),
+                  status,
+                  notes: iNotes !== -1 ? (r[iNotes] || '') : ''
+                };
+              }).filter(Boolean);
+            }
+
+            if (parsedEntries.length === 0) {
+              showToast('No valid job entries found in file.', 'warn');
+              return;
+            }
+
+            pendingImport = { fileName: file.name, entries: parsedEntries, auditLog: importedAudit, format: isJson ? 'JSON' : 'CSV' };
+            el.importSummary.textContent = `Found ${parsedEntries.length} valid job entries in "${file.name}". Choose whether to merge with your existing ${state.entries.length} entries or replace them.`;
+            el.importPreview.innerHTML = parsedEntries.slice(0, 6).map((e) =>
+              `<div>&bull; <strong>${e.company || 'Job'}</strong> [${e.status}] — ${e.url}</div>`
+            ).join('') + (parsedEntries.length > 6 ? `<div style="margin-top:6px;">...and ${parsedEntries.length - 6} more</div>` : '');
+            el.importModal.classList.add('open');
+          } catch (err) {
+            showToast(`Import error: ${err.message}`, 'error');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function applyImport(mode) {
+        if (!pendingImport) return;
+        pushUndoSnapshot();
+
+        if (mode === 'replace') {
+          let counter = 1;
+          state.entries = pendingImport.entries.map((e) => ({
+            ...e,
+            id: e.id || counter++
+          }));
+          state.nextId = state.entries.reduce((m, e) => Math.max(m, e.id), 0) + 1;
+          if (pendingImport.auditLog.length > 0) {
+            state.auditLog = pendingImport.auditLog;
+          }
+          logAudit('IMPORT', `Replaced all entries with ${pendingImport.entries.length} from ${pendingImport.fileName}`);
+          showToast(`Replaced with ${pendingImport.entries.length} entries!`, 'success');
+        } else {
+          const added = pendingImport.entries.map((e) => ({
+            ...e,
+            id: state.nextId++
+          }));
+          state.entries = [...added, ...state.entries];
+          logAudit('IMPORT', `Merged ${added.length} entries from ${pendingImport.fileName}`);
+          showToast(`Merged ${added.length} entries!`, 'success');
+        }
+
+        pendingImport = null;
+        el.importModal.classList.remove('open');
+        el.importFileInput.value = '';
+        saveState();
+        renderAll();
+      }
+
+      /* =======================================================================
+         9. EVENT LISTENERS
+         ======================================================================= */
+      el.themeToggleBtn.addEventListener('click', () => {
+        applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+        saveState();
+      });
+
+      el.undoBtn.addEventListener('click', undoLastAction);
+
+      el.clearAllBtn.addEventListener('click', () => {
+        if (state.entries.length === 0) return;
+        openConfirm(
+          'CLEAR ALL DATA?',
+          `This will remove all ${state.entries.length} logged job applications. You can still use Undo until you refresh.`,
+          () => {
+            pushUndoSnapshot();
+            state.entries = [];
+            state.nextId = 1;
+            logAudit('CLEAR', 'Cleared all job application entries');
+            saveState();
+            renderAll();
+            showToast('All entries cleared.', 'warn');
+          }
+        );
+      });
+
+      el.toggleExtrasBtn.addEventListener('click', () => {
+        const isCollapsed = el.quickAddExtras.classList.toggle('collapsed');
+        el.toggleExtrasBtn.textContent = isCollapsed ? '+ Optional Fields' : '− Hide Fields';
+      });
+
+      el.urlInput.addEventListener('input', () => {
+        const hint = extractCompanyHint(el.urlInput.value);
+        el.autoHintPreview.textContent = hint ? `Detected company: ${hint}` : '';
+      });
+
+      el.quickAddForm.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        addEntry(el.urlInput.value, el.companyInput.value, el.statusInput.value, el.notesInput.value);
+        el.urlInput.value = '';
+        el.companyInput.value = '';
+        el.notesInput.value = '';
+        el.statusInput.value = 'Applied';
+        el.autoHintPreview.textContent = '';
+        el.urlInput.focus();
+      });
+
+      el.searchInput.addEventListener('input', renderTable);
+      el.statusFilter.addEventListener('change', renderTable);
+
+      document.querySelectorAll('th.sortable').forEach((th) => {
+        th.addEventListener('click', () => {
+          const field = th.dataset.sort;
+          if (state.sortField === field) {
+            state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+          } else {
+            state.sortField = field;
+            state.sortDir = field === 'timestamp' || field === 'id' ? 'desc' : 'asc';
+          }
+          saveState();
+          renderSortIndicators();
+          renderTable();
+        });
+      });
+
+      el.exportCsvBtn.addEventListener('click', exportCsv);
+      el.exportJsonBtn.addEventListener('click', exportJson);
+      el.importBtn.addEventListener('click', () => el.importFileInput.click());
+      el.importFileInput.addEventListener('change', (ev) => {
+        if (ev.target.files && ev.target.files[0]) {
+          handleImportFile(ev.target.files[0]);
+        }
+      });
+
+      el.importCancelBtn.addEventListener('click', () => {
+        pendingImport = null;
+        el.importFileInput.value = '';
+        el.importModal.classList.remove('open');
+      });
+      el.importMergeBtn.addEventListener('click', () => applyImport('merge'));
+      el.importReplaceBtn.addEventListener('click', () => applyImport('replace'));
+
+      el.editCancelBtn.addEventListener('click', () => el.editModal.classList.remove('open'));
+      el.editModalForm.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const id = Number(el.editId.value);
+        const entry = state.entries.find((e) => e.id === id);
+        if (!entry) return;
+
+        pushUndoSnapshot();
+        entry.timestamp = new Date(el.editTimestamp.value).toISOString();
+        entry.url = normalizeUrl(el.editUrl.value);
+        entry.company = el.editCompany.value.trim();
+        entry.status = el.editStatus.value;
+        entry.notes = el.editNotes.value.trim();
+        logAudit('EDIT', `Edited all fields on #${id}`);
+        saveState();
+        renderAll();
+        el.editModal.classList.remove('open');
+        showToast(`Saved changes to #${id}`, 'success');
+      });
+
+      el.confirmCancelBtn.addEventListener('click', () => {
+        confirmCallback = null;
+        el.confirmModal.classList.remove('open');
+      });
+      el.confirmOkBtn.addEventListener('click', () => {
+        const fn = confirmCallback;
+        confirmCallback = null;
+        el.confirmModal.classList.remove('open');
+        if (typeof fn === 'function') fn();
+      });
+
+      el.auditToggleHeader.addEventListener('click', () => {
+        const collapsed = el.auditBody.classList.toggle('collapsed');
+        el.auditChevron.innerHTML = collapsed ? '&#9654;' : '&#9660;';
+      });
+
+      // Live clock update
+      function updateClock() {
+        el.liveClock.textContent = formatDisplayTimestamp(new Date());
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      // Initialize
+      loadState();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
